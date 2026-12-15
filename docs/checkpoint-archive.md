@@ -26,7 +26,7 @@ an authenticated checkpoint root.
 - Exact replay information survives in the candidate, although **the guard
   never consults an archive** when authorizing transitions or upgrades.
 - All compaction flags remain `false`. The journal and deduplication sets are
-  still unbounded.
+  unbounded unless an [operation budget](operation-budget.md) is sealed.
 
 ## Atomic, no-replace creation
 
@@ -57,17 +57,17 @@ archive is always checked against the current journal when both exist.
 ```bash
 # Absolute sibling path. Use a fresh filename for each new generation.
 green-guard checkpoint-export \
-  --store /home/kim/projects/green-transition-guard/device.guard.json \
-  --archive /home/kim/projects/green-transition-guard/device.checkpoint-001.json
+  --store /path/to/device.guard.json \
+  --archive /path/to/device.checkpoint-001.json
 
 # Verify the independently validated archive against the current live journal.
 green-guard checkpoint-verify \
-  --store /home/kim/projects/green-transition-guard/device.guard.json \
-  --archive /home/kim/projects/green-transition-guard/device.checkpoint-001.json
+  --store /path/to/device.guard.json \
+  --archive /path/to/device.checkpoint-001.json
 
 # Independently inspect the archive if the live journal cannot be opened.
 green-guard checkpoint-inspect \
-  --archive /home/kim/projects/green-transition-guard/device.checkpoint-001.json
+  --archive /path/to/device.checkpoint-001.json
 ```
 
 - `checkpoint-export`: exit `0` on success; exit `2` for existing destination,
@@ -93,7 +93,8 @@ It must not be used to bypass the authoritative live guard.
   distinguish a legitimate historical archive from rollback or fabrication.
 - Prove complete, crash-consistent **journal-to-checkpoint transition** and
   replay/epoch/interval continuity before considering any history deletion.
-- Bound accepted operation volume, including no-ops and policy revisions.
+- Bound accepted operation volume on every journal. The v0.1.13 operation budget
+  does this only where it has been sealed, and it counts IDs rather than bytes.
 - Preserve full replay semantics when a source journal is eventually pruned.
   A standalone archive is currently unbounded and cannot itself guarantee
   bounded state size.

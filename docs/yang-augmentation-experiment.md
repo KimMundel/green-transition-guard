@@ -21,13 +21,15 @@ On GitHub PR #8, the [Official GREEN YANG workflow](https://github.com/KimMundel
 - `yanglint` accepted five valid and rejected nine deliberately invalid RFC 7951 instances for the intended schema reasons.
 - The scripts pin the official source, extension and corpus hashes. GitHub Actions archives the source bytes and tool output for review.
 
+The same augmentation also compiles against the published `-06` draft. That separate check passed on PR #11, with these 14 instances and three more. See [GREEN -06 validation](yang-06-validation.md).
+
 To validate against a local set of official modules:
 
 ```bash
 python scripts/validate_yang.py --modules /path/to/official-yang-modules
 ```
 
-The directory must contain the official Power and Energy YANG -05 modules and required imports. The command fails closed if required compilers or modules are missing. For the exact automated version and corpus, inspect `.github/workflows/official-yang-smoke.yml`, `scripts/official_yang_smoke.py`, and `scripts/official_yang_instance_smoke.py`.
+The directory must contain the official Power and Energy YANG -05 modules and required imports. The command fails closed if `pyang` or the Power and Energy module is missing. `yanglint` is optional here: without it the command can still succeed, and its output says `yanglint absent`. For the exact automated version and corpus, inspect `.github/workflows/official-yang-smoke.yml`, `scripts/official_yang_smoke.py`, and `scripts/official_yang_instance_smoke.py`.
 
 ## Remaining questions
 

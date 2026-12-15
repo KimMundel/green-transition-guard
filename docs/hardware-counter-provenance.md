@@ -70,7 +70,9 @@ coverage, correct time/epoch interpretation and fail-closed enforcement.
 
 The optional `experimental_counter_provenance.py` models purely asserted
 source properties and safe pairwise counter checks. It is **not** an actual
-vendor adapter and never authorizes physical transitions. The existing
+vendor adapter and never authorizes physical transitions. Offline parsers for
+two real formats were added in v0.1.6; they are diagnostic only. See
+[vendor counter adapters](vendor-counter-adapters.md). The existing
 simulated physical ledger remains the only simulated source of events in
 `experimental_evidence_hardware.py`.
 

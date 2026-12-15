@@ -30,11 +30,13 @@ python -m pytest -q
 
 The example policy allows three transitions in a 60-second rolling window. It also sets per-state minimum dwell times and a minimum interval between changes. The numbers are test data. `init` refuses to overwrite an existing journal.
 
+A refused `request` still exits 0, because the refusal is a normal answer. Scripts must read the `allowed` field in the JSON output. Exit code 2 means an error, such as a corrupt journal.
+
 ## What it currently does
 
 - Checks directed state transitions, minimum dwell time, minimum interval, and a sliding-window transition count. The window is `(now - window, now]`.
 - Stores accepted transitions, no-ops, policy changes, and request IDs so a restarted process sees the previous history.
-- Rejects stale revisions, invalid history, and backwards timestamps. Requests are idempotent by ID.
+- Rejects stale revisions and backwards timestamps, and refuses to open a corrupt or inconsistent journal. Requests are idempotent by ID. See [what loading a journal checks](docs/semantics.md#what-loading-a-journal-checks) for the limits of that validation.
 - Provides separate experiments for dispatch/reconciliation, uncertain clocks, history archives, and recovery diagnostics.
 - Maps simulated operational data into an experimental YANG augmentation of the GREEN Power and Energy model. It adds read-only diagnostics; it does not change the existing `admin` or `oper` leaves.
 
@@ -51,6 +53,9 @@ See [test evidence](docs/test-report.md) for the commands, versions, and CI link
 - No equipment is controlled. No NETCONF/RESTCONF server is provided.
 - Some manufacturer restrictions and cycling-test results are documented, but none provides a verified, remotely discoverable optical cycling limit for the specific GREEN operation being simulated. Authenticated physical transition counters and trustworthy cross-reboot time remain unproven.
 - Local checksums detect corruption; they do not protect against an attacker replacing the journal. HMAC witness experiments require trust managed outside the device.
+- A timestamp that is too far in the future is recorded even when the request is refused, and later correct times are then rejected. Nothing resets the clock.
+- In the physical-operation lab, an unresolved dispatch or a quarantine can block a device permanently. There is no operator override.
+- Requests validate the whole journal and normally rewrite it, so they get slower as history grows.
 - Recovery tools inspect full journals. They cannot restore or compact them safely; neither operation is enabled.
 
 The immediate research task is to find a manufacturer-supported operating restriction that a device could actually advertise, and clarify the event and counter semantics with GREEN implementers. Qualification numbers must not be copied into YANG as operating limits. The experimental YANG model may change after that discussion.

@@ -65,9 +65,10 @@ or the same ID with a different ceiling, is rejected after sealing.
 
 The analytical premise is now enforceable by this simulated software version.
 **No history is deleted or compacted.** Exact request ID replay/collision
-behavior, policy-epoch chain validation, last-transition interval anchors,
-operation volume limits, and crash-consistent checkpoint installation remain
-unsolved prerequisites for physical compaction.
+behavior, policy-epoch chain validation, last-transition interval anchors, and
+crash-consistent checkpoint installation remain unsolved prerequisites for
+physical compaction. Operation volume can be capped separately with the optional
+[operation budget](operation-budget.md), added in v0.1.13.
 
 ## Safety and compatibility limits
 
@@ -82,7 +83,9 @@ unsolved prerequisites for physical compaction.
 - Failure **after** `os.replace()` leaves on-media durability unproven. Reopen,
   validate, and reconcile the installation ID before retrying after any I/O
   error. The tests do not simulate a real sudden power failure.
-- The event log, no-op IDs and policy epochs remain unbounded.
+- The event log, no-op IDs and policy epochs remain unbounded unless an
+  [operation budget](operation-budget.md) is also sealed. That step migrates the
+  journal to schema 4 and keeps this ceiling in force.
 
 ## Verification
 

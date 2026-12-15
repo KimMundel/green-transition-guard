@@ -1,6 +1,8 @@
 # Hardware transition execution and reconciliation (2026-11-04)
 
-**Status: research design, with no real actuator or hardware validation.**
+**Status: research design, with no real actuator or hardware validation.** Most of
+this note describes what a real system would need. The last section describes
+the simulated lab that implements part of it, and how the two differ.
 
 ## Standards context and overlap
 
@@ -171,19 +173,41 @@ experiment** and cannot certify hardware protection.
 ## v0.1.2 implemented fault-injection lab
 
 The `experimental_hardware.py` module implements the phases above using two
-independent `SnapshotStore` instances. The hardware model has one durable
+independent `SnapshotStore` instances. The lab uses shorter phase names:
+
+| Design phase | Lab equivalent |
+|---|---|
+| `REQUESTED` | Not stored separately |
+| `RESERVED` | `prepared` |
+| `DISPATCH_POSSIBLE` | `may-have-dispatched` |
+| `IN_PROGRESS` | `acknowledged` |
+| `VERIFIED` | The pending record is cleared, `oper` advances, and an event is logged |
+| `UNRESOLVED` | `unresolved` |
+| `REJECTED` | A refused decision with a reason; nothing is left pending |
+| `FAILED_NO_EFFECT` | Not implemented |
+
+The lab also accounts for quota differently from the design above. Only verified
+edges count toward the rolling quota; a pending operation does not. It instead
+blocks every other operation until it is verified or, before dispatch, aborted.
+An aborted preparation consumes no quota.
+
+The hardware model has one durable
 monotonically increasing **simulated** physical-edge counter. A transaction
 across both stores is intentionally absent, exposing realistic crash gaps.
 
 | Injected boundary | Persisted controller phase | Simulated edge | Safe observed result |
 |---|---|---|---|
 | Before dispatch marker | `prepared` | None | Abort is possible in this lab |
-| After dispatch marker | `may-have-dispatched` | None | Unresolved; automatic re-dispatch blocked |
+| After dispatch marker | `may-have-dispatched` | None | Unresolved permanently; re-dispatch, abort and new operations are blocked |
 | After hardware effect, ACK lost | `may-have-dispatched` | One | Verified from independent matching ledger |
 | After ACK, before confirmation | `acknowledged` | One | `oper` advances only after reconciliation |
 | Extra external OFF→ON cycles | Pending | Two | Unresolved even if final state returns to start |
 | Controller persistence failure before marker | `prepared` | None | Hardware call never occurs |
 | Controller persistence failure during reconciliation | `may-have-dispatched` | One | Recovery can verify later without a second command |
+
+The lab has no operation that clears an unresolved dispatch with no matching edge,
+or a quarantine. The explicit, separately governed restoration process in the
+crash matrix remains a requirement, not a feature.
 
 A real asynchronous physical actuator needs stronger fencing and event
 coverage. The lab permits immediate simulated effects and uses the timestamp

@@ -34,7 +34,7 @@ The verification statuses are:
 - `below_trusted_floor` (exit 3): the signed generation is too old.
 - Exit 2: invalid receipt, mismatch or unreadable archive.
 
-The CLI reads a local owner-only key file for testing. Real deployments would need an independently protected signing key and monotonic generation authority. The code provides neither service, and it does not prevent an issuer from signing conflicting archives with the same generation.
+The CLI reads a local key file for testing. It must be a regular file, not a symlink, with no group or world access, and contain 32 to 4096 raw bytes. Real deployments would need an independently protected signing key and monotonic generation authority. The code provides neither service, and it does not prevent an issuer from signing conflicting archives with the same generation.
 
 Source: `src/green_transition_guard/experimental_recovery.py` and `src/green_transition_guard/experimental_witness.py`. Tests: `tests/test_recovery_lineage.py` and `tests/test_checkpoint_witness.py`.
 

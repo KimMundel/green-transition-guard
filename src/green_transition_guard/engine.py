@@ -21,9 +21,11 @@ class GuardError(RuntimeError):
 def _validate_payload(p: dict[str, Any]) -> Policy:
     """Validate legacy journals, policy epochs, and sealed window ceilings.
 
-    A policy update applies *after* the recorded event revision, so history is
-    checked against the rules active at acceptance rather than today's rules.
-    The active policy still evaluates the entire retained transition history.
+    A policy update applies *after* the recorded event revision, so each event's
+    edge is checked against the policy active at acceptance, not today's policy.
+    Past events are NOT rechecked against dwell, interval or quota limits; only
+    request() enforces those. The active policy still evaluates the entire
+    retained transition history when deciding a new request.
     """
     required = {"schema", "device_id", "policy", "initial_state", "initial_entered_ms", "state", "entered_ms", "last_checked_ms", "revision", "events", "noops"}
     if not isinstance(p, dict) or type(p.get("schema")) is not int or p["schema"] not in (1, 2, 3, 4):

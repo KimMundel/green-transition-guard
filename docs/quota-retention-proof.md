@@ -59,13 +59,15 @@ exceed `Wmax`.
    compaction. Exact replay responses for arbitrary old IDs require retained
    identity information; a bounded conservative membership structure may
    instead reject possible replays, at the expense of false positives.
-4. **Validate the historical state and policy chain.** Existing schema-2
-   validation replays every edge under its policy epoch. Replacing a prefix
+4. **Validate the historical state and policy chain.** Existing validation
+   (schema 2 and later) replays every edge under its policy epoch. Replacing a prefix
    needs a verifiable checkpoint with an unbroken revision/epoch boundary and
    safe recovery after partial storage failure.
 5. **Bound accepted operations within the window.** A time bound alone does
    not imply a fixed number of retained transitions when quotas can increase.
-   A bound on event count (or explicit fail-closed saturation) is necessary.
+   Since v0.1.13 an optional [operation budget](operation-budget.md) caps accepted
+   identities and fails closed when full. Journals without that seal remain
+   unbounded. The report lists this dependency as unresolved in both cases.
 6. **Define trust and durability.** The existing checksum is for accidental
    corruption only. It offers no authenticated, rollback-resistant root of
    trust. None of the tests constitute a power-loss or hardware guarantee.

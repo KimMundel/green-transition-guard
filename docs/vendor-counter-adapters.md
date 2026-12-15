@@ -122,5 +122,5 @@ high-rate cycling should be triggered for this project.
   https://github.com/influxdata/telegraf/issues/18180
 - RFC 7460, Energy Object power-state table:
   https://www.rfc-editor.org/rfc/rfc7460.html
-- Current GREEN Power/Energy YANG -05:
+- GREEN Power/Energy YANG -05 (the revision checked here; `-06` is newer):
   https://datatracker.ietf.org/doc/html/draft-ietf-green-power-and-energy-yang-05
