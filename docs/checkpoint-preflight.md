@@ -36,7 +36,7 @@ structure**: the digest alone cannot answer queries about previously seen IDs.
 
 ### Quota prefix
 
-If schema 3 contains a sealed maximum future window `W` and the last observed
+If a schema-3 or schema-4 journal has a sealed maximum future window `W` and the last observed
 clock is `T`, the preview counts the prefix of events where `at_ms <= T - W`.
 That prefix is quota-expired under the sealed future policy-window contract.
 The event at equality is excluded from the live window `(T-W, T]`. An unsealed
@@ -56,7 +56,8 @@ requirements. All `journal_compaction_enabled` fields remain `false`.
 3. Preserve a verifiable state/event/policy epoch chain across a removed prefix;
    retain last-transition and state-entry time plus unexpired event suffix.
 4. Bound operation volume or fail closed on saturation, including no-op and
-   policy-update IDs, which may grow without accepted transitions.
+   policy-update IDs, which may grow without accepted transitions. Since v0.1.13
+   an optional [operation budget](operation-budget.md) does this for sealed journals.
 5. Install any checkpoint and replay ledger crash-consistently; reconcile the
    commit state after ambiguous `fsync`/rename failures before any operation.
 6. Obtain trusted clock, hardware and external transition evidence.

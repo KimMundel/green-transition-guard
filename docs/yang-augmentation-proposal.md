@@ -1,11 +1,21 @@
 # Candidate GREEN YANG extension — interface review memo
 
-**Original proposal memo (2026-11-04).** In v0.1.4 an optional, **uncompiled**
-experimental `.yang` module is now emitted under `yang/`. The current
-environment lacks `pyang` / `yanglint` and cannot fetch authoritative modules,
-so the experiment is a scope discussion artifact only. See
-`docs/yang-augmentation-experiment.md` for the implemented shape. It is not
-an IETF-approved or deployable YANG schema.
+**Historical proposal memo (2026-11-04), kept for background.** Since it was
+written:
+
+- **Candidate #1** was implemented as a read-only module under `yang/`. It now
+  compiles with `pyang` and `yanglint` against the published `-05` and `-06`
+  drafts in CI. See [the YANG experiment](yang-augmentation-experiment.md) for
+  the actual fields.
+- **Candidate #2** is paused. No new restriction or capability leaves are
+  planned until vendors can supply suitable values. See the [roadmap](roadmap.md).
+- Steps 1-3 of the validation gate were carried out for the Power and Energy
+  module only; Capability Discovery was not compiled. Step 4 was done in part:
+  instances are validated, but NMDA behavior was not tested. Implementer review
+  (step 5) is still open.
+
+The module is not an IETF-approved or deployable YANG schema. The text below is
+the original memo and cites the draft revisions of that date.
 
 ## Reuse before extending
 

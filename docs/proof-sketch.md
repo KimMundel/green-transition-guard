@@ -17,6 +17,11 @@ Inductive step:
 - If time advances without adding events, older events can expire and none
   can become newly active in the sliding window.
 
+If an update lowers the cap or widens the window, `|A(T)|` can exceed the new
+`N`. The guard then accepts no transition until enough events have expired.
+The claim therefore holds for each policy from the first moment the count is
+within its cap; see [policy migration](policy-migration.md).
+
 The event history is serialized under a file lock and recorded before the
 simulated decision returns, so a controller restart sees the same count.
 
@@ -25,12 +30,15 @@ external formal proof or a physical safety certification. It relies on:
 - persistent state storage and single-host lock integrity;
 - trusted, nondecreasing time;
 - exclusive authority for accepted transitions (no out-of-band actuation);
-- fixed policy; and
+- a fixed policy, apart from the update case above;
+- a journal written only by the guard, since loading one does not recheck past
+  events against timing or quota limits; and
 - the simulator's definition of accepted events.
 
 ## Remaining proof obligations
 
-1. Persistent crash consistency (fault-injection at every filesystem write).
+1. Persistent crash consistency. In-process I/O faults are covered by the
+   [storage fault suite](storage-fault-injection.md); real power loss is untested.
 2. Correct event accounting across real hardware failures and restarts.
 3. Model alignment with eventual IETF YANG message semantics.
 4. Refinement proof between a hardware adapter and the simulator model.

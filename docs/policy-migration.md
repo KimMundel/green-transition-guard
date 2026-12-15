@@ -41,7 +41,9 @@ unchanged and does not support live policy updates.
    authoritative policy.
 6. **Strict migration validation:** Reopening reconstructs the historical
    policy at each event, verifies update timestamps and event cutoffs, checks
-   the final active policy, and rejects malformed history.
+   the final active policy, and rejects malformed history. Only the allowed
+   edges are checked per event. Past events are not rechecked against dwell,
+   interval or quota limits; see [semantics](semantics.md#what-loading-a-journal-checks).
 
 ## Example
 
@@ -89,7 +91,8 @@ existing events. Sample times above are illustrative only.
   updates on physical in-flight actuation. The hardware experiment is
   deliberately unaffected.
 - There is no cross-device synchronization or distributed consensus. The
-  history, update log and deduplication keys remain unbounded.
+  history, update log and deduplication keys remain unbounded unless an
+  operation budget is sealed (see below).
 
 
 ## v0.1.10 window ceiling addendum
@@ -100,3 +103,10 @@ Schema-1/2 journals remain readable and can be sealed explicitly; old policy
 epochs are retained and validated under their original rules. Schema 3 cannot
 be read by v0.1.9 or earlier. See `docs/window-ceiling.md` for the immutable
 seal operation and its limits. Physical operations remain unaffected.
+
+## v0.1.13 operation budget addendum
+
+On a schema-4 journal each new policy update uses one slot of the sealed
+operation budget. When the budget is full, a new update raises `GuardError`,
+while an exact replay of an earlier update still succeeds. See
+[operation budget](operation-budget.md).

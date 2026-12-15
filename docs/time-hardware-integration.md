@@ -70,6 +70,9 @@ reconciliation logic.
    are rejected. There is no automatic resend after possible dispatch.
 6. A `prepared` operation can be aborted before any dispatch possibility;
    a `may-have-dispatched` operation cannot.
+7. A quarantine (`physical-divergence` or `clock-inconsistent`) blocks prepare,
+   dispatch, abort and reconcile. The lab has no way to clear it. An `unresolved`
+   operation whose edge never happened is equally permanent.
 
 The controller and actuator ledgers are separate and have no distributed
 transaction. Tests inject crashes and storage failures around the boundary.

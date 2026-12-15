@@ -43,7 +43,7 @@ These checks do not estimate remaining service life.
 
 ## Where the information belongs
 
-The current [GREEN Power and Energy YANG -05](https://datatracker.ietf.org/doc/html/draft-ietf-green-power-and-energy-yang-05)
+At the time of this note, [GREEN Power and Energy YANG -05](https://datatracker.ietf.org/doc/html/draft-ietf-green-power-and-energy-yang-05)
 separates requested `admin` power state from reported `oper` power state.
 [Capability Discovery -03](https://datatracker.ietf.org/doc/html/draft-claise-green-capability-discovery-03)
 models supported power states and entry/exit durations per physical component

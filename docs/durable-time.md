@@ -67,7 +67,9 @@ semantics. For a minimum dwell D, a transition can pass the time check only
 if `elapsed_min >= D`. Events with unknown expiry continue to consume quota.
 
 The working implementation `experimental_time.py` evaluates these conditions
-with injected evidence; it does not obtain or authenticate clocks.
+with injected evidence; it does not obtain or authenticate clocks. Its
+`TimeEvidence` holds the boot ID, the boottime interval and the optional absolute
+interval. Source, quality and provenance metadata are not implemented.
 
 ### Worked example
 
@@ -77,7 +79,14 @@ Earliest possible elapsed time = 61099 - 1100 = 59999 ms.
 The event could still be active. At current lower bound 61100 ms the event
 is definitely expired, using the end-exclusive window boundary.
 
-## Recovery modes for future implementation
+## Proposed recovery modes
+
+These names are a design proposal and do not appear in the code. The
+[combined lab](time-hardware-integration.md) covers the first four cases: it
+compares same-boot or absolute intervals when it can, refuses with
+`min-dwell-unproven`, `min-interval-unproven` or `rate-limit-unproven` when it
+cannot, and quarantines with `clock-inconsistent` on contradictory evidence. That
+quarantine cannot be cleared. A missing journal is an error on open.
 
 - `TIME_OK_SAME_BOOT`: use suspend-aware monotonic clock evidence.
 - `TIME_OK_CROSS_BOOT`: validated absolute intervals permit comparison.
